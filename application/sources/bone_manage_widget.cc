@@ -111,10 +111,12 @@ BoneManageWidget::BoneManageWidget(Document* document, QWidget* parent)
     m_rigTypeComboBox = new QComboBox();
     m_rigTypeComboBox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
 
-    // Add loaded rig types to combo box
-    m_rigTypeComboBox->addItem(tr("None"));
+    // Add loaded rig types to combo box.
+    // The displayed text is translatable, the item data keeps the canonical
+    // (English) rig type name that the document and the rig templates use.
+    m_rigTypeComboBox->addItem(tr("None"), QStringLiteral("None"));
     for (const auto& entry : m_rigStructures) {
-        m_rigTypeComboBox->addItem(entry.second.type);
+        m_rigTypeComboBox->addItem(entry.second.type, entry.second.type);
     }
 
     QPushButton* advancedButton = new QPushButton(Theme::awesome()->icon(fa::sliders), "");
@@ -210,7 +212,7 @@ BoneManageWidget::BoneManageWidget(Document* document, QWidget* parent)
     QString currentRigType = m_document->getRigType();
     int index = 0;
     for (int i = 0; i < m_rigTypeComboBox->count(); ++i) {
-        if (m_rigTypeComboBox->itemText(i).compare(currentRigType, Qt::CaseInsensitive) == 0) {
+        if (m_rigTypeComboBox->itemData(i).toString().compare(currentRigType, Qt::CaseInsensitive) == 0) {
             index = i;
             break;
         }
@@ -219,8 +221,10 @@ BoneManageWidget::BoneManageWidget(Document* document, QWidget* parent)
 
     // Connect signals
     // Combo box changes trigger document's setRigType slot
-    connect(m_rigTypeComboBox, QOverload<const QString&>::of(&QComboBox::currentTextChanged),
-        m_document, &Document::setRigType);
+    connect(m_rigTypeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (index >= 0 && nullptr != m_document)
+            m_document->setRigType(m_rigTypeComboBox->itemData(index).toString());
+    });
 
     // Document's rigTypeChanged signal updates the bone tree view
     connect(m_document, &Document::rigTypeChanged,
@@ -514,7 +518,7 @@ void BoneManageWidget::onRigTypeChanged(const QString& rigType)
     // Update the combo box selection to match the document's current rig type
     int index = 0;
     for (int i = 0; i < m_rigTypeComboBox->count(); ++i) {
-        if (m_rigTypeComboBox->itemText(i).compare(rigType, Qt::CaseInsensitive) == 0) {
+        if (m_rigTypeComboBox->itemData(i).toString().compare(rigType, Qt::CaseInsensitive) == 0) {
             index = i;
             break;
         }
@@ -543,7 +547,7 @@ void BoneManageWidget::onBoneSelectionChanged()
     emit boneSelectionChanged(selectedBoneName);
 
     // Regenerate mesh with the selected bone highlighted
-    QString currentRigType = m_rigTypeComboBox->currentText();
+    QString currentRigType = m_rigTypeComboBox->currentData().toString();
     generateRigTemplateMesh(currentRigType, selectedBoneName);
 
     generateRigSkinningMesh();
@@ -589,7 +593,7 @@ void BoneManageWidget::updateBoneTreeView(const QString& rigType)
 {
     m_boneTreeModel->clear();
 
-    if (rigType == tr("None")) {
+    if (rigType == "None" || rigType.isEmpty()) {
         m_boneTreeView->hide();
         m_rigTemplateModelWidget->hide();
         m_rigSkinningModelWidget->hide();
@@ -764,7 +768,7 @@ void BoneManageWidget::updateAssignProgressBar()
 
 void BoneManageWidget::generateRigTemplateMesh(const QString& rigType, const QString& selectedBoneName)
 {
-    if (rigType == tr("None")) {
+    if (rigType == "None" || rigType.isEmpty()) {
         return;
     }
 

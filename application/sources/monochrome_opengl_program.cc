@@ -1,5 +1,6 @@
 #include "monochrome_opengl_program.h"
 #include <QFile>
+#include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <dust3d/base/debug.h>
 
@@ -28,9 +29,21 @@ bool MonochromeOpenGLProgram::isCoreProfile() const
     return m_isCoreProfile;
 }
 
+bool MonochromeOpenGLProgram::isLoaded() const
+{
+    return m_isLoaded && isLinked();
+}
+
 void MonochromeOpenGLProgram::load(bool isCoreProfile)
 {
     if (m_isLoaded)
+        return;
+
+    // Never let QOpenGLShaderProgram initialize itself without a current
+    // context: init() would stay marked as done with an unusable GL function
+    // table and later setUniformValue() calls would crash.
+    QOpenGLContext* context = QOpenGLContext::currentContext();
+    if (nullptr == context)
         return;
 
     m_isCoreProfile = isCoreProfile;
@@ -50,7 +63,10 @@ void MonochromeOpenGLProgram::load(bool isCoreProfile)
     bindAttributeLocation("vertex", 0);
     bindAttributeLocation("color", 1);
     bindAttributeLocation("alpha", 2);
-    link();
+    if (!link()) {
+        dust3dDebug << "Failed to link monochrome shader program:" << log().toStdString();
+        return;
+    }
     bind();
     m_isLoaded = true;
 }

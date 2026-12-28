@@ -1,3 +1,4 @@
+#include "crash_handler.h"
 #include "document.h"
 #include "document_window.h"
 #include "theme.h"
@@ -9,6 +10,12 @@
 #include <QTranslator>
 #include <QSurfaceFormat>
 #include <cstdio>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <dust3d/base/string.h>
 #include <iostream>
 
@@ -76,6 +83,17 @@ int main(int argc, char* argv[])
 #endif
 
     g_app = new QApplication(argc, argv);
+
+    // Write crash.log / crash.dmp next to the executable when the process dies
+    // from an unhandled exception, so an intermittent crash can be located.
+    installCrashHandler();
+
+#ifdef Q_OS_WIN
+    // Developer aid: DUST3D_TEST_CRASH=1 raises a fault right after startup so
+    // the crash reporter (crash.log) can be verified.
+    if (qEnvironmentVariableIntValue("DUST3D_TEST_CRASH") == 1)
+        RaiseException(EXCEPTION_ACCESS_VIOLATION, 0, 0, nullptr);
+#endif
 
     // Localization: Simplified Chinese by default; set DUST3D_LANG=en or pass
     // --lang=en to run with the original English interface.

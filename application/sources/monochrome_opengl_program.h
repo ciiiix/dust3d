@@ -8,6 +8,7 @@
 class MonochromeOpenGLProgram : public QOpenGLShaderProgram {
 public:
     void load(bool isCoreProfile = false);
+    bool isLoaded() const;
     int getUniformLocationByName(const std::string& name);
     bool isCoreProfile() const;
 

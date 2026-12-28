@@ -16,6 +16,12 @@ lrelease application/translations/dust3d_zh_CN.ts -qm application/translations/d
 
 - 如需用 `lupdate` 从源码重新提取待翻译文本：`lupdate application/application.pro -ts application/translations/dust3d_zh_CN.ts`。
 
+### 稳定性修复（汉化版附带）
+
+- **骨骼面板下拉框**：下拉项显示文本可翻译，但传给文档的 rig 类型始终使用英文标准键（`QComboBox` item data），修复汉化后切换骨骼类型时与内置 rig 模板不匹配的问题；读取旧文档中已被写入中文标签的 rig 类型时会自动回退为 `None`。
+- **偶发崩溃**：修复 `ModelWidget` 在首次绘制前已收到网格更新时，着色器程序未加载即被用于绘制而导致的访问冲突（`QOpenGLShaderProgram::setUniformValue` 空指针崩溃）；同时规范渲染资源清理。
+- **崩溃报告**：Windows 版若仍发生未处理异常，会在 `dust3d.exe` 同目录生成 `crash.log`（异常码、出错地址、调用栈、模块列表）与 `crash.dmp`，便于反馈定位；32 位版本启用了 `/LARGEADDRESSAWARE` 以缓解动画预览的内存压力。
+
 For more information, visit [dust3d.org](https://dust3d.org/).
 
 ## Getting Started

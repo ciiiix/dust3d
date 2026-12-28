@@ -1751,6 +1751,21 @@ void Document::setRadiusLockState(bool locked)
 
 void Document::setRigType(QString rigType)
 {
+    // The rig type is a data key: it is stored in the document and matched
+    // against the compiled-in rig templates, so it must always be the
+    // canonical English name. Anything else (for example a localized label
+    // written by an older build) falls back to "None".
+    if (!rigType.isEmpty() && rigType != "None") {
+        QString canonical;
+        for (const auto& entry : m_rigStructures) {
+            if (entry.first.compare(rigType, Qt::CaseInsensitive) == 0) {
+                canonical = entry.first;
+                break;
+            }
+        }
+        rigType = canonical.isEmpty() ? QStringLiteral("None") : canonical;
+    }
+
     if (m_rigType == rigType)
         return;
     m_rigType = rigType;

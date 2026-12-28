@@ -114,7 +114,7 @@ void ModelWidget::setZRotation(int angle)
 
 void ModelWidget::cleanup()
 {
-    if (!m_modelOpenGLProgram)
+    if (!m_modelOpenGLProgram && !m_modelOpenGLObject && !m_wireframeOpenGLObject && !m_monochromeOpenGLProgram)
         return;
     makeCurrent();
     m_modelOpenGLObject.reset();
@@ -471,6 +471,8 @@ void ModelWidget::initializeGL()
 
 void ModelWidget::paintGL()
 {
+    if (nullptr == QOpenGLContext::currentContext())
+        return;
     QOpenGLFunctions* f = QOpenGLContext::currentContext()->functions();
 
     f->glClearColor(0.0, 0.0, 0.0, 0.0);
@@ -501,16 +503,19 @@ void ModelWidget::paintGL()
     m_camera.setToIdentity();
     m_camera.translate(m_eyePosition.x(), m_eyePosition.y(), m_eyePosition.z());
 
-    if (!m_modelOpenGLProgram) {
+    // The program may already have been created by updateMesh() before the
+    // first paintGL() (e.g. while the widget was still hidden), in which case
+    // it has not been loaded yet. Always make sure it is loaded here.
+    if (!m_modelOpenGLProgram)
         m_modelOpenGLProgram = std::make_unique<ModelOpenGLProgram>();
+    if (!m_modelOpenGLProgram->isLoaded())
         m_modelOpenGLProgram->load(format().profile() == QSurfaceFormat::CoreProfile);
-    }
 
     if (m_isWireframeVisible) {
-        if (!m_monochromeOpenGLProgram) {
+        if (!m_monochromeOpenGLProgram)
             m_monochromeOpenGLProgram = std::make_unique<MonochromeOpenGLProgram>();
+        if (!m_monochromeOpenGLProgram->isLoaded())
             m_monochromeOpenGLProgram->load(format().profile() == QSurfaceFormat::CoreProfile);
-        }
     }
 
     drawModel();
@@ -521,6 +526,9 @@ void ModelWidget::paintGL()
 
 void ModelWidget::drawWireframe()
 {
+    if (!m_monochromeOpenGLProgram || !m_monochromeOpenGLProgram->isLoaded())
+        return;
+
     m_monochromeOpenGLProgram->bind();
 
     m_monochromeOpenGLProgram->setUniformValue(m_monochromeOpenGLProgram->getUniformLocationByName("projectionMatrix"), m_projection);
@@ -539,6 +547,9 @@ void ModelWidget::drawWireframe()
 
 void ModelWidget::drawModel()
 {
+    if (!m_modelOpenGLProgram || !m_modelOpenGLProgram->isLoaded())
+        return;
+
     m_modelOpenGLProgram->bind();
 
     m_modelOpenGLProgram->setUniformValue(m_modelOpenGLProgram->getUniformLocationByName("eyePosition"), m_eyePosition);

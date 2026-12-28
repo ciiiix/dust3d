@@ -10,6 +10,7 @@
 class ModelOpenGLProgram : public QOpenGLShaderProgram {
 public:
     void load(bool isCoreProfile = false);
+    bool isLoaded() const;
     int getUniformLocationByName(const std::string& name);
     bool isCoreProfile() const;
     void bindMaps();

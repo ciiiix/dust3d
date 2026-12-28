@@ -1,6 +1,7 @@
 #include "model_opengl_program.h"
 #include <QFile>
 #include <QMutexLocker>
+#include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <dust3d/base/debug.h>
 
@@ -65,9 +66,22 @@ void ModelOpenGLProgram::activeAndBindTexture(int location, QOpenGLTexture* text
     texture->bind(location);
 }
 
+bool ModelOpenGLProgram::isLoaded() const
+{
+    return m_isLoaded && isLinked();
+}
+
 void ModelOpenGLProgram::load(bool isCoreProfile)
 {
     if (m_isLoaded)
+        return;
+
+    // QOpenGLShaderProgram::init() marks itself as initialized even when it
+    // fails because there is no current context, which leaves its internal
+    // GL function table unusable and makes later setUniformValue() calls crash.
+    // Therefore only ever touch the program while a context is current.
+    QOpenGLContext* context = QOpenGLContext::currentContext();
+    if (nullptr == context)
         return;
 
     m_isCoreProfile = isCoreProfile;
@@ -91,7 +105,10 @@ void ModelOpenGLProgram::load(bool isCoreProfile)
     bindAttributeLocation("roughness", 5);
     bindAttributeLocation("tangent", 6);
     bindAttributeLocation("alpha", 7);
-    link();
+    if (!link()) {
+        dust3dDebug << "Failed to link model shader program:" << log().toStdString();
+        return;
+    }
     m_isLoaded = true;
 }
 

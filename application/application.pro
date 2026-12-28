@@ -38,6 +38,13 @@ win32 {
     QMAKE_CXXFLAGS += /utf-8
     
     CONFIG += force_debug_info
+
+    # The 32-bit build keeps the 4 GB user address space: generating animation
+    # previews holds many meshes at once, and 2 GB runs out on larger models.
+    QMAKE_LFLAGS += /LARGEADDRESSAWARE
+
+    # Crash reports (crash.log / crash.dmp) use the DbgHelp stack walker.
+    LIBS += -ldbghelp
 }
 
 macx {
@@ -108,6 +115,8 @@ include(third_party/QtAwesome/QtAwesome/QtAwesome.pri)
 
 HEADERS += sources/about_widget.h
 SOURCES += sources/about_widget.cc
+HEADERS += sources/crash_handler.h
+SOURCES += sources/crash_handler.cc
 HEADERS += sources/bone_structure.h
 HEADERS += sources/bone_manage_widget.h
 SOURCES += sources/bone_manage_widget.cc
