@@ -5,6 +5,8 @@
 #include <QApplication>
 #include <QDebug>
 #include <QFile>
+#include <QLibraryInfo>
+#include <QTranslator>
 #include <QSurfaceFormat>
 #include <cstdio>
 #include <dust3d/base/string.h>
@@ -74,6 +76,22 @@ int main(int argc, char* argv[])
 #endif
 
     g_app = new QApplication(argc, argv);
+
+    // Localization: Simplified Chinese by default; set DUST3D_LANG=en or pass
+    // --lang=en to run with the original English interface.
+    QString language = qEnvironmentVariable("DUST3D_LANG");
+    for (int i = 1; i < argc; ++i) {
+        if (0 == strcmp(argv[i], "--lang") && i + 1 < argc)
+            language = argv[++i];
+    }
+    if (language.isEmpty() || language.startsWith("zh", Qt::CaseInsensitive)) {
+        static QTranslator qtTranslator;
+        if (qtTranslator.load("qt_zh_CN", QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
+            g_app->installTranslator(&qtTranslator);
+        static QTranslator appTranslator;
+        if (appTranslator.load(":/translations/dust3d_zh_CN.qm"))
+            g_app->installTranslator(&appTranslator);
+    }
 
     Theme::initialize();
 

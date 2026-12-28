@@ -101,14 +101,14 @@ void AnimationManageWidget::createParameterWidgets()
     groupBoxLayout->addWidget(m_modelWidget);
 
     // Preview-specific options (not animation parameters)
-    m_hideBonesCheck = new QCheckBox("Bones");
+    m_hideBonesCheck = new QCheckBox(tr("Bones"));
     m_hideBonesCheck->setChecked(false);
-    m_hidePartsCheck = new QCheckBox("Model");
+    m_hidePartsCheck = new QCheckBox(tr("Model"));
     m_hidePartsCheck->setChecked(true);
-    m_hideWeightsCheck = new QCheckBox("Weights");
-    m_hideWeightsCheck->setToolTip("Weights show when a bone is selected, unless they have no effect");
+    m_hideWeightsCheck = new QCheckBox(tr("Weights"));
+    m_hideWeightsCheck->setToolTip(tr("Weights show when a bone is selected, unless they have no effect"));
     m_hideWeightsCheck->setChecked(false);
-    m_wireframeCheck = new QCheckBox("Wireframe");
+    m_wireframeCheck = new QCheckBox(tr("Wireframe"));
     m_wireframeCheck->setChecked(false);
 
     QWidget* previewOptionWidget = new QWidget;
@@ -126,21 +126,21 @@ void AnimationManageWidget::createParameterWidgets()
     QHBoxLayout* soundOptionLayout = new QHBoxLayout(soundOptionWidget);
     soundOptionLayout->setContentsMargins(0, 0, 0, 0);
 
-    m_playSoundCheck = new QCheckBox("Play Sound");
+    m_playSoundCheck = new QCheckBox(tr("Play Sound"));
     m_playSoundCheck->setChecked(false);
     m_playSoundCheck->setToolTip(tr("Play procedural sound effects with animation preview"));
     soundOptionLayout->addWidget(m_playSoundCheck);
 
     m_surfaceMaterialCombo = new QComboBox;
     m_surfaceMaterialCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    m_surfaceMaterialCombo->addItem("Stone");
-    m_surfaceMaterialCombo->addItem("Wood");
-    m_surfaceMaterialCombo->addItem("Sand");
-    m_surfaceMaterialCombo->addItem("Metal");
-    m_surfaceMaterialCombo->addItem("Grass");
-    m_surfaceMaterialCombo->addItem("Water");
-    m_surfaceMaterialCombo->addItem("Dirt");
-    m_surfaceMaterialCombo->addItem("Snow");
+    m_surfaceMaterialCombo->addItem(tr("Stone"), "Stone");
+    m_surfaceMaterialCombo->addItem(tr("Wood"), "Wood");
+    m_surfaceMaterialCombo->addItem(tr("Sand"), "Sand");
+    m_surfaceMaterialCombo->addItem(tr("Metal"), "Metal");
+    m_surfaceMaterialCombo->addItem(tr("Grass"), "Grass");
+    m_surfaceMaterialCombo->addItem(tr("Water"), "Water");
+    m_surfaceMaterialCombo->addItem(tr("Dirt"), "Dirt");
+    m_surfaceMaterialCombo->addItem(tr("Snow"), "Snow");
     m_surfaceMaterialCombo->setToolTip(tr("Surface material for sound generation"));
     soundOptionLayout->addWidget(m_surfaceMaterialCombo);
 
@@ -444,7 +444,7 @@ void AnimationManageWidget::updateAnimationParamsFromWidgets()
 
     // Surface material
     if (m_surfaceMaterialCombo)
-        m_animationParams.values["surfaceMaterial"] = m_surfaceMaterialCombo->currentText().toStdString();
+        m_animationParams.values["surfaceMaterial"] = m_surfaceMaterialCombo->currentData().toString().toStdString();
 
     // Dynamic parameters
     for (const auto& ctrl : m_dynamicControls) {
@@ -559,7 +559,7 @@ void AnimationManageWidget::onResultRigChanged()
     m_animationWorker->setSoundEnabled(soundEnabled);
     if (soundEnabled && m_surfaceMaterialCombo) {
         m_animationWorker->setSurfaceMaterial(
-            dust3d::surfaceMaterialFromName(m_surfaceMaterialCombo->currentText().toStdString()));
+            dust3d::surfaceMaterialFromName(m_surfaceMaterialCombo->currentData().toString().toStdString()));
     }
 
     dust3d::Object* rigObject = m_document->takeRigObject();
@@ -1012,7 +1012,7 @@ void AnimationManageWidget::loadAnimationIntoForm(const dust3d::Uuid& animationI
     if (m_surfaceMaterialCombo) {
         auto it = params.values.find("surfaceMaterial");
         if (it != params.values.end()) {
-            int idx = m_surfaceMaterialCombo->findText(QString::fromStdString(it->second));
+            int idx = m_surfaceMaterialCombo->findData(QString::fromStdString(it->second));
             if (idx >= 0) {
                 m_surfaceMaterialCombo->blockSignals(true);
                 m_surfaceMaterialCombo->setCurrentIndex(idx);

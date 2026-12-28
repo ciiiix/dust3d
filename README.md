@@ -1,6 +1,20 @@
-# Dust3D
+# Dust3D（简体中文汉化版）
 
 Dust3D is a cross-platform 3D modeling software that makes it easy to create 3D models for video games, 3D printing, and more. It features built-in rigging, procedural animation and UV unwrapping, with export to GLB and FBX formats.
+
+## 简体中文汉化说明
+
+本分支基于 [huxingyi/dust3d](https://github.com/huxingyi/dust3d) 添加了完整的简体中文界面（517 条翻译，覆盖菜单、工具栏、属性面板、对话框、提示信息与步骤回放）。
+
+- **默认语言**：简体中文，启动时自动加载内置的 `application/translations/dust3d_zh_CN.qm`。
+- **切回英文**：运行程序时传入 `--lang=en`，或设置环境变量 `DUST3D_LANG=en`。
+- **更新翻译**：编辑 `application/translations/dust3d_zh_CN.ts` 后，用 `lrelease` 重新生成 `.qm` 文件：
+
+```bash
+lrelease application/translations/dust3d_zh_CN.ts -qm application/translations/dust3d_zh_CN.qm
+```
+
+- 如需用 `lupdate` 从源码重新提取待翻译文本：`lupdate application/application.pro -ts application/translations/dust3d_zh_CN.ts`。
 
 For more information, visit [dust3d.org](https://dust3d.org/).
 

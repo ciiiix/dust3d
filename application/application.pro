@@ -35,6 +35,7 @@ win32 {
     QMAKE_CXXFLAGS += /MP
     QMAKE_CXXFLAGS += /O2
     QMAKE_CXXFLAGS += /bigobj
+    QMAKE_CXXFLAGS += /utf-8
     
     CONFIG += force_debug_info
 }
@@ -94,6 +95,7 @@ macx {
 }
 
 RESOURCES += resources.qrc
+TRANSLATIONS += translations/dust3d_zh_CN.ts
 
 # The TBB stand-in must come before any system TBB (see third_party/autoremesher/README.md)
 INCLUDEPATH += ../third_party/autoremesher/tbbshim

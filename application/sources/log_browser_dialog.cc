@@ -31,12 +31,12 @@ LogBrowserDialog::LogBrowserDialog(QWidget* parent)
     buttonLayout->addStretch(10);
 
     m_clearButton = new QPushButton(this);
-    m_clearButton->setText("Clear");
+    m_clearButton->setText(tr("Clear"));
     buttonLayout->addWidget(m_clearButton);
     connect(m_clearButton, SIGNAL(clicked()), m_browser, SLOT(clear()));
 
     m_saveButton = new QPushButton(this);
-    m_saveButton->setText("Save Output");
+    m_saveButton->setText(tr("Save Output"));
     buttonLayout->addWidget(m_saveButton);
     connect(m_saveButton, SIGNAL(clicked()), this, SLOT(save()));
 
